@@ -1,0 +1,154 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 28px 16px;
+    color: #222;
+    background: #f3f4f6;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+header,
+.card {
+    margin-bottom: 16px;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: white;
+}
+
+header h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+}
+
+header p {
+    margin: 0 0 14px;
+    color: #666;
+}
+
+.message {
+    margin: 10px 0 0;
+    color: #285f3b;
+}
+
+h2 {
+    margin: 0 0 14px;
+    font-size: 20px;
+}
+
+h3 {
+    margin: 20px 0 10px;
+    font-size: 15px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 10px;
+}
+
+input {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font: inherit;
+    font-size: 14px;
+}
+
+input:focus {
+    border-color: #4778c7;
+    outline: 2px solid #4778c733;
+}
+
+button {
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 1px solid #315fa8;
+    border-radius: 4px;
+    color: white;
+    background: #376bb9;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2d5a9e;
+}
+
+.secondary {
+    color: #333;
+    border-color: #bbb;
+    background: #f7f7f7;
+}
+
+.secondary:hover {
+    background: #ececec;
+}
+
+pre {
+    max-height: 300px;
+    overflow: auto;
+    margin: 10px 0 0;
+    padding: 12px;
+    border: 1px solid #e2e2e2;
+    border-radius: 4px;
+    background: #fafafa;
+    font-size: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.order-item,
+.inline-form,
+.button-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 9px;
+}
+
+.order-item input,
+.inline-form input {
+    max-width: 230px;
+}
+
+.button-row {
+    flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 14px 10px;
+    }
+
+    header,
+    .card {
+        padding: 15px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .order-item,
+    .inline-form {
+        flex-direction: column;
+    }
+
+    .order-item input,
+    .inline-form input {
+        max-width: none;
+    }
+}

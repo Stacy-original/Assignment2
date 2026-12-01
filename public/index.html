@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store Management</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+<main class="container">
+    <header>
+        <h1>Store Management</h1>
+        <p>Use these forms to work with the store database.</p>
+        <button id="setup-button" type="button">Set up database</button>
+        <p id="message" class="message" aria-live="polite"></p>
+    </header>
+
+    <section class="card">
+        <h2>Customers</h2>
+        <form id="customer-form" class="form-grid">
+            <input id="customer-name" placeholder="Name" required>
+            <input id="customer-email" type="email" placeholder="Email" required>
+            <input id="customer-password" type="password" placeholder="Password" required>
+            <input id="customer-phone" placeholder="Phone number">
+            <button type="submit">Add customer</button>
+        </form>
+        <button id="customers-button" class="secondary" type="button">Show customers</button>
+        <pre id="customers-list"></pre>
+    </section>
+
+    <section class="card">
+        <h2>Employees</h2>
+        <form id="employee-form" class="form-grid">
+            <input id="employee-name" placeholder="Name" required>
+            <input id="employee-email" type="email" placeholder="Email" required>
+            <input id="employee-password" type="password" placeholder="Password" required>
+            <input id="employee-department" placeholder="Department">
+            <input id="employee-role" placeholder="Role">
+            <button type="submit">Add employee</button>
+        </form>
+        <button id="employees-button" class="secondary" type="button">Show employees</button>
+        <pre id="employees-list"></pre>
+    </section>
+
+    <section class="card">
+        <h2>Products</h2>
+        <form id="product-form" class="form-grid">
+            <input id="product-name" placeholder="Name" required>
+            <input id="product-price" type="number" min="0" step="0.01" placeholder="Price" required>
+            <input id="product-stock" type="number" min="0" step="1" placeholder="Stock quantity" required>
+            <input id="product-type" placeholder="Type">
+            <button type="submit">Add product</button>
+        </form>
+        <button id="products-button" class="secondary" type="button">Show products</button>
+        <pre id="products-list"></pre>
+    </section>
+
+    <section class="card">
+        <h2>Orders</h2>
+        <form id="order-form">
+            <input id="order-customer" type="number" min="1" placeholder="Customer ID" required>
+            <h3>Order products</h3>
+            <div id="order-items">
+                <div class="order-item">
+                    <input class="order-product" type="number" min="1" placeholder="Product ID" required>
+                    <input class="order-quantity" type="number" min="1" placeholder="Quantity" required>
+                </div>
+            </div>
+            <div class="button-row">
+                <button id="add-order-item" class="secondary" type="button">Add another product</button>
+                <button type="submit">Place order</button>
+            </div>
+        </form>
+        <button id="orders-button" class="secondary" type="button">Show orders</button>
+        <pre id="orders-list"></pre>
+
+        <h3>Find an order</h3>
+        <form id="order-details-form" class="inline-form">
+            <input id="order-id" type="number" min="1" placeholder="Order ID" required>
+            <button type="submit">Show details</button>
+        </form>
+        <pre id="order-details"></pre>
+    </section>
+</main>
+</body>
+</html>

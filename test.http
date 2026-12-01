@@ -1,0 +1,76 @@
+### Create database tables first
+GET http://localhost:3000/mayhem
+###
+GET localhost:3000/api/employees/1
+### Add customer
+POST http://localhost:3000/api/customers
+Content-Type: application/json
+
+{
+  "name": "Kasya",
+  "email": "kasya@example.com",
+  "password": "1234",
+  "phoneNumber": "+77770000000"
+}
+
+### Add employee
+POST http://localhost:3000/api/employees
+Content-Type: application/json
+
+{
+  "name": "Store Manager",
+  "email": "manager@example.com",
+  "password": "1234",
+  "department": "Sales",
+  "role": "manager"
+}
+
+### Add product
+POST http://localhost:3000/api/products
+Content-Type: application/json
+
+{
+  "name": "Phone",
+  "price": 99.99,
+  "stockQuantity": 10,
+  "type": "electronics"
+}
+
+### List products (optional filters: name, price, stockQuantity, type)
+GET http://localhost:3000/api/products
+
+### Update product inventory
+PATCH http://localhost:3000/api/products/1
+Content-Type: application/json
+
+{
+  "stockQuantity": 12
+}
+
+### Place an order (use existing customer and product IDs)
+POST http://localhost:3000/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "items": [
+    { "productId": 1, "quantity": 2 }
+  ]
+}
+
+### List orders
+GET http://localhost:3000/api/orders
+
+### View order detail, including line totals
+GET http://localhost:3000/api/orders/1
+
+### Update customer
+PATCH http://localhost:3000/api/customers/1
+Content-Type: application/json
+
+{
+  "phoneNumber": "+77771111111"
+}
+
+### Remove product (will return 409 if a saved order references it)
+DELETE http://localhost:3000/api/products/1

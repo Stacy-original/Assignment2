@@ -1,0 +1,55 @@
+### Create the tables (run after /mayhem if you want a clean database)
+GET http://localhost:3000/setup
+
+### Create a customer for the test order
+POST http://localhost:3000/api/customers
+Content-Type: application/json
+
+{
+  "name": "Order Test Customer",
+  "email": "order-test@example.com",
+  "password": "1234",
+  "phoneNumber": "+77770000001"
+}
+> {% client.global.set("customerId", response.body.id); %}
+
+### Create a product for the test order
+POST http://localhost:3000/api/products
+Content-Type: application/json
+
+{
+  "name": "Order Test Product",
+  "price": 250.50,
+  "stockQuantity": 5,
+  "type": "test"
+}
+> {% client.global.set("productId", response.body.id); %}
+
+### Place an order
+POST http://localhost:3000/api/orders
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "items": [
+    { "productId": {{productId}}, "quantity": 2 }
+  ]
+}
+> {% client.global.set("orderId", response.body.id); %}
+
+### List orders
+GET http://localhost:3000/api/orders
+
+### View the order and its items (use the order id from the response)
+GET http://localhost:3000/api/orders/{{orderId}}
+
+### Try ordering more than the remaining stock; expect HTTP 400
+POST http://localhost:3000/api/orders
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "items": [
+    { "productId": {{productId}}, "quantity": 10 }
+  ]
+}
