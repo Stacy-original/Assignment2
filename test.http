@@ -8,7 +8,7 @@ Content-Type: application/json
 
 {
   "name": "Kasya",
-  "email": "kasya@example.com",
+  "email": "kasyaexample.com",
   "password": "1234",
   "phoneNumber": "+77770000000"
 }
@@ -32,7 +32,7 @@ Content-Type: application/json
 {
   "name": "Phone",
   "price": 99.99,
-  "stockQuantity": 10,
+  "stockQuantity": -10,
   "type": "electronics"
 }
 

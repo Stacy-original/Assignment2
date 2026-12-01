@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const pool = require('./db')
-
+const { isText, isEmail } = require('./validation')
 
 router.get('/', async (req, res) => {
     const { name, email, department, role } = req.query
@@ -25,7 +25,10 @@ router.get('/:id', async (req, res) => {
 })
 
 router.post('/', async (req, res) => {
-    const { name, email, password, department, role } = req.body
+    const { name, email, password, department, role } = req.body || {}
+    if (!isText(name) || !isEmail(email) || !isText(password)) {
+        return res.status(400).send({ error: "Enter a valid employee name, email, and password" })
+    }
     try {
         const data = await pool.query('INSERT INTO employees (name, email, password, department, role) VALUES ($1, $2, $3, $4, $5) RETURNING id, name, email, department, role', [name, email, password, department, role])
         res.status(201).send(data.rows[0])
@@ -36,7 +39,13 @@ router.post('/', async (req, res) => {
 })
 
 router.put("/:id", async (req, res) => {
-    const { name, email, password, department, role } = req.body
+    if (!Number.isInteger(Number(req.params.id)) || Number(req.params.id) <= 0) {
+        return res.status(400).send({ error: "Employee ID must be a positive integer" })
+    }
+    const { name, email, password, department, role } = req.body || {}
+    if (!isText(name) || !isEmail(email) || !isText(password)) {
+        return res.status(400).send({ error: "Enter a valid employee name, email, and password" })
+    }
     try {
         const data = await pool.query('UPDATE employees SET name = $1, email = $2, password = $3, department = $4, role = $5 WHERE id = $6 RETURNING id, name, email, department, role', [name, email, password, department, role, req.params.id])
         if (data.rows.length === 0) return res.sendStatus(404)
@@ -48,7 +57,15 @@ router.put("/:id", async (req, res) => {
 });
 
 router.patch("/:id", async (req, res) => {
-    const { name, email, password, department, role } = req.body
+    if (!Number.isInteger(Number(req.params.id)) || Number(req.params.id) <= 0) {
+        return res.status(400).send({ error: "Employee ID must be a positive integer" })
+    }
+    const { name, email, password, department, role } = req.body || {}
+    if ((name !== undefined && !isText(name)) ||
+        (email !== undefined && !isEmail(email)) ||
+        (password !== undefined && !isText(password))) {
+        return res.status(400).send({ error: "Enter valid employee fields" })
+    }
     try {
         const data = await pool.query('UPDATE employees SET name = COALESCE($1, name), email = COALESCE($2, email), password = COALESCE($3, password), department = COALESCE($4, department), role = COALESCE($5, role) WHERE id = $6 RETURNING id, name, email, department, role', [name, email, password, department, role, req.params.id])
         if (data.rows.length === 0) return res.sendStatus(404)

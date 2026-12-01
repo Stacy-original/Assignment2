@@ -58,12 +58,16 @@ router.get('/:orderId/products', async (req, res) => {
 })
 
 router.post('/', async (req, res) => {
-    const { customerId, items } = req.body
-    if (!customerId || !Array.isArray(items) || items.length === 0) {
-        return res.status(400).send({ error: "customerId and items are required" })
+    const { customerId, items } = req.body || {}
+    if (!Number.isInteger(customerId) || customerId <= 0) {
+        return res.status(400).send({ error: "customerId must be a positive integer" })
     }
-    if (items.some(item => !item.productId || !Number.isInteger(Number(item.quantity)) || Number(item.quantity) <= 0)) {
-        return res.status(400).send({ error: "Each item needs a productId and positive quantity" })
+    if (!Array.isArray(items) || items.length === 0) {
+        return res.status(400).send({ error: "Add at least one product to the order" })
+    }
+    if (items.some(item => !item || !Number.isInteger(item.productId) || item.productId <= 0 ||
+        !Number.isInteger(item.quantity) || item.quantity <= 0)) {
+        return res.status(400).send({ error: "Each order item needs a positive productId and whole quantity" })
     }
 
     const client = await pool.connect()

@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const pool = require('./db')
+const { isText } = require('./validation')
 
 router.get('/', async (req, res) => {
     const { name, price, stockQuantity, type } = req.query
@@ -27,13 +28,12 @@ router.get('/:id', async (req, res) => {
 })
 
 router.post('/', async (req, res) => {
-    const { name, price, stockQuantity, type } = req.body
-    // if (!isValidName(name)) {
-    //     return res.sendStatus(400).json({error: "Invalid name"})
-    // }
-    // if (!isValidPrice(price)) {
-    //     return res.sendStatus(400).json({error: "Invalid price"})
-    // }
+    const { name, price, stockQuantity, type } = req.body || {}
+    if (!isText(name) || !Number.isFinite(price) || price < 0 ||
+        !Number.isInteger(stockQuantity) || stockQuantity < 0 ||
+        (type !== undefined && type !== null && typeof type !== 'string')) {
+        return res.status(400).send({ error: "Enter a valid product name, non-negative price, and whole stock quantity" })
+    }
     try {
         const data = await pool.query('INSERT INTO products (name, price, stockquantity, type) VALUES ($1, $2, $3, $4) RETURNING id, name, price, stockquantity AS "stockQuantity", type', [name, price, stockQuantity, type])
         res.status(201).send(data.rows[0])
@@ -44,13 +44,15 @@ router.post('/', async (req, res) => {
 })
 
 router.put("/:id", async (req, res) => {
-    const { name, price, stockQuantity, type } = req.body
-    // if (!isValidName(name)) {
-    //     return res.sendStatus(400).json({error: "Invalid name"})
-    // }
-    // if (!isValidPrice(price)) {
-    //     return res.sendStatus(400).json({error: "Invalid price"})
-    // }
+    if (!Number.isInteger(Number(req.params.id)) || Number(req.params.id) <= 0) {
+        return res.status(400).send({ error: "Product ID must be a positive integer" })
+    }
+    const { name, price, stockQuantity, type } = req.body || {}
+    if (!isText(name) || !Number.isFinite(price) || price < 0 ||
+        !Number.isInteger(stockQuantity) || stockQuantity < 0 ||
+        (type !== undefined && type !== null && typeof type !== 'string')) {
+        return res.status(400).send({ error: "Enter a valid product name, non-negative price, and whole stock quantity" })
+    }
     try {
         const data = await pool.query('UPDATE products SET name = $1, price = $2, stockquantity = $3, type = $4 WHERE id = $5 RETURNING id, name, price, stockquantity AS "stockQuantity", type', [name, price, stockQuantity, type, req.params.id])
         if (data.rows.length === 0) return res.sendStatus(404)
@@ -62,13 +64,16 @@ router.put("/:id", async (req, res) => {
 });
 
 router.patch("/:id", async (req, res) => {
-    const { name, price, stockQuantity, type } = req.body
-    // if (!isValidName(name) && name) {
-    //     return res.sendStatus(400).json({error: "Invalid name"})
-    // }
-    // if (!isValidPrice(price) && price) {
-    //     return res.sendStatus(400).json({error: "Invalid price"})
-    // }
+    if (!Number.isInteger(Number(req.params.id)) || Number(req.params.id) <= 0) {
+        return res.status(400).send({ error: "Product ID must be a positive integer" })
+    }
+    const { name, price, stockQuantity, type } = req.body || {}
+    if ((name !== undefined && !isText(name)) ||
+        (price !== undefined && (!Number.isFinite(price) || price < 0)) ||
+        (stockQuantity !== undefined && (!Number.isInteger(stockQuantity) || stockQuantity < 0)) ||
+        (type !== undefined && type !== null && typeof type !== 'string')) {
+        return res.status(400).send({ error: "Enter valid product fields" })
+    }
     try {
         const data = await pool.query('UPDATE products SET name = COALESCE($1, name), price = COALESCE($2, price), stockquantity = COALESCE($3, stockquantity), type = COALESCE($4, type) WHERE id = $5 RETURNING id, name, price, stockquantity AS "stockQuantity", type', [name, price, stockQuantity, type, req.params.id])
         if (data.rows.length === 0) return res.sendStatus(404)
