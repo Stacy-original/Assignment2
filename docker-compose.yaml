@@ -1,12 +1,25 @@
-version: "3"
 services:
   db:
-    image: postgres
+    image: postgres:17-alpine
     environment:
-      POSTGRES_PASSWORD: password123
-      POSTGRES_USER: user123
+      POSTGRES_USER: password123
+      POSTGRES_PASSWORD: user123
       POSTGRES_DB: db123
+    volumes:
+      - database-data:/var/lib/postgresql/data
+
   app:
-    image: my-node-app
+    build: .
+    depends_on:
+      - db
     ports:
-      - 13000:3000
+      - "13000:3000"
+    environment:
+      DB_USER: assignment2
+      DB_PASSWORD: assignment2password
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: assignment2
+
+volumes:
+  database-data:
