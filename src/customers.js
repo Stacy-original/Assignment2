@@ -61,9 +61,7 @@ router.patch("/:id", async (req, res) => {
         return res.status(400).send({ error: "Customer ID must be a positive integer" })
     }
     const { name, email, password, phoneNumber } = req.body || {}
-    if ((name !== undefined && !isText(name)) ||
-        (email !== undefined && !isEmail(email)) ||
-        (password !== undefined && !isText(password))) {
+    if ((name !== undefined && !isText(name)) || (email !== undefined && !isEmail(email)) || (password !== undefined && !isText(password))) {
         return res.status(400).send({ error: "Enter valid customer fields" })
     }
     try {

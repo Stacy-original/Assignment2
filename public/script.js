@@ -1,7 +1,10 @@
-const message = document.querySelector("#message")
+const popupMessage = document.querySelector("#popup-message")
+let lastStatusCode = 0
+let popupTimer
 
 async function request(url, options) {
     const response = await fetch(url, options)
+    lastStatusCode = response.status
     const text = await response.text()
 
     let data = text
@@ -10,7 +13,9 @@ async function request(url, options) {
     } catch (error) { }
 
     if (!response.ok) {
-        throw new Error(data && data.error ? data.error : "Request failed: " + response.status)
+        const error = new Error(data && data.error ? data.error : (typeof data === "string" && data ? data : "Request failed"))
+        error.status = response.status
+        throw error
     }
     return data
 }
@@ -23,16 +28,27 @@ function jsonOptions(method, data) {
     }
 }
 
-function showMessage(text) {
-    message.textContent = text
+function showMessage(text, statusCode) {
+    const code = statusCode === undefined ? lastStatusCode : statusCode
+    popupMessage.textContent = code === null ? text :  code + ": " + text
+    popupMessage.hidden = false
+    clearTimeout(popupTimer)
+    popupTimer = setTimeout(function () {
+        popupMessage.hidden = true
+    }, 6000)
 }
 
-async function showList(url, elementId) {
+function showError(error) {
+    showMessage(error.message, error.status === undefined ? null : error.status)
+}
+
+async function showList(url, elementId, successMessage) {
     try {
         const data = await request(url)
         document.querySelector(elementId).textContent = JSON.stringify(data, null, 2)
+        if (successMessage) showMessage(successMessage)
     } catch (error) {
-        showMessage(error.message)
+        showError(error)
     }
 }
 
@@ -41,7 +57,7 @@ document.querySelector("#setup-button").addEventListener("click", async function
         const result = await request("/setup")
         showMessage(result.message)
     } catch (error) {
-        showMessage(error.message)
+        showError(error)
     }
 })
 
@@ -58,12 +74,12 @@ document.querySelector("#customer-form").addEventListener("submit", async functi
         this.reset()
         showList("/api/customers", "#customers-list")
     } catch (error) {
-        showMessage(error.message)
+        showError(error)
     }
 })
 
 document.querySelector("#customers-button").addEventListener("click", function () {
-    showList("/api/customers", "#customers-list")
+    showList("/api/customers", "#customers-list", "Customers loaded")
 })
 
 document.querySelector("#employee-form").addEventListener("submit", async function (event) {
@@ -80,12 +96,12 @@ document.querySelector("#employee-form").addEventListener("submit", async functi
         this.reset()
         showList("/api/employees", "#employees-list")
     } catch (error) {
-        showMessage(error.message)
+        showError(error)
     }
 })
 
 document.querySelector("#employees-button").addEventListener("click", function () {
-    showList("/api/employees", "#employees-list")
+    showList("/api/employees", "#employees-list", "Employees loaded")
 })
 
 document.querySelector("#product-form").addEventListener("submit", async function (event) {
@@ -101,12 +117,12 @@ document.querySelector("#product-form").addEventListener("submit", async functio
         this.reset()
         showList("/api/products", "#products-list")
     } catch (error) {
-        showMessage(error.message)
+        showError(error)
     }
 })
 
 document.querySelector("#products-button").addEventListener("click", function () {
-    showList("/api/products", "#products-list")
+    showList("/api/products", "#products-list", "Products loaded")
 })
 
 document.querySelector("#add-order-item").addEventListener("click", function () {
@@ -139,12 +155,12 @@ document.querySelector("#order-form").addEventListener("submit", async function 
         document.querySelector("#order-items").innerHTML = '<div class="order-item"><input class="order-product" type="number" min="1" placeholder="Product ID" required><input class="order-quantity" type="number" min="1" placeholder="Quantity" required></div>'
         showList("/api/orders", "#orders-list")
     } catch (error) {
-        showMessage(error.message)
+        showError(error)
     }
 })
 
 document.querySelector("#orders-button").addEventListener("click", function () {
-    showList("/api/orders", "#orders-list")
+    showList("/api/orders", "#orders-list", "Orders loaded")
 })
 
 document.querySelector("#order-details-form").addEventListener("submit", async function (event) {
@@ -153,7 +169,8 @@ document.querySelector("#order-details-form").addEventListener("submit", async f
     try {
         const order = await request("/api/orders/" + id)
         document.querySelector("#order-details").textContent = JSON.stringify(order, null, 2)
+        showMessage("Order details loaded")
     } catch (error) {
-        showMessage(error.message)
+        showError(error)
     }
 })

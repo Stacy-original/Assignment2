@@ -65,8 +65,7 @@ router.post('/', async (req, res) => {
     if (!Array.isArray(items) || items.length === 0) {
         return res.status(400).send({ error: "Add at least one product to the order" })
     }
-    if (items.some(item => !item || !Number.isInteger(item.productId) || item.productId <= 0 ||
-        !Number.isInteger(item.quantity) || item.quantity <= 0)) {
+    if (items.some(item => !item || !Number.isInteger(item.productId) || item.productId <= 0 || !Number.isInteger(item.quantity) || item.quantity <= 0)) {
         return res.status(400).send({ error: "Each order item needs a positive productId and whole quantity" })
     }
 
